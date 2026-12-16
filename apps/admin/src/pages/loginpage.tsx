@@ -25,9 +25,6 @@ export default function LoginPage() {
             <h1 id="login-heading" className="mt-2 text-[28px] leading-tight font-bold tracking-[-0.035em] text-[#12345b] sm:text-[32px]">
               Welcome back!
             </h1>
-            <p className="mt-2 text-xs leading-relaxed text-[#61748b] sm:text-[13px]">
-              Sign in to manage your shop.
-            </p>
           </header>
 
           <LoginForm />
@@ -41,10 +38,6 @@ export default function LoginPage() {
           </footer>
         </div>
       </section>
-
-      <p className="mt-6 text-center text-[11px] text-[#637b96]">
-        © {new Date().getFullYear()} CutLab
-      </p>
     </main>
   )
 }
