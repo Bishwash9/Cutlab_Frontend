@@ -1,15 +1,19 @@
-import { useId, useState,} from 'react'
+import { useId, useState, } from 'react'
 import { loginSchema, type LoginSchema } from '../../schema/auth.schema'
 import { useForm, type SubmitHandler } from 'react-hook-form'
+import { useNavigate } from 'react-router-dom'
 import { zodResolver } from '@hookform/resolvers/zod'
-
+import { authService } from '../../services/authservice'
+import { useAuth } from '../../context/auth'
 
 
 export default function LoginForm() {
   const formId = useId()
   const [showPassword, setShowPassword] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
-  const [showPreviewNotice, setShowPreviewNotice] = useState(false)
+  const { login } = useAuth()
+  const navigate = useNavigate();
+  // const [showPreviewNotice, setShowPreviewNotice] = useState(false)
 
 
   const usernameId = `${formId}-username`
@@ -17,7 +21,7 @@ export default function LoginForm() {
   const helpId = `${formId}-help`
 
   //initializing  use form with zod resolver and default value
-  const {register, clearErrors, handleSubmit,  formState: {errors, isSubmitting}} = useForm<LoginSchema>({
+  const { register, clearErrors, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<LoginSchema>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       username: '',
@@ -25,10 +29,42 @@ export default function LoginForm() {
     }
   })
 
-  const onSubmit: SubmitHandler<LoginSchema> = () => {
-    // The API request will go here later.
-    setShowPreviewNotice(true);
-    clearErrors();
+  const onSubmit: SubmitHandler<LoginSchema> = async (data) => {
+    clearErrors('root');
+
+    try {
+      const response = await authService.login(data.username, data.password)
+
+      //support for wrapped or flat response
+      const session = response.data ?? response;
+
+      if (!session.accessToken || !session.user) {
+        throw new Error(session.message || "Unable to log in. Please try again.")
+      }
+
+      console.log('Login successful:', session);
+
+      //small security role check
+      if (session.user.role !== 'ADMIN') {
+        throw new Error("You do not have permission to access this application.")
+      }
+
+      //if login is successful, update the auth context with user data and access token
+      if (session.httpStatus === 200 && session.user) {
+        login(session.user, session.accessToken);
+      }
+
+      //navigate to dashboard after successful login
+      navigate('/dashboard', { replace: true });
+
+
+    } catch (error) {
+      console.error('Login failed:', error);
+      setError('root.serverError', {
+        type: 'server',
+        message: (error as Error).message || 'Login failed. Please try again.',
+      })
+    }
   }
 
   return (
@@ -45,7 +81,7 @@ export default function LoginForm() {
           spellCheck={false}
           placeholder="Enter your username"
           {...register('username')}
-          
+
           required
           aria-invalid={Boolean(errors.username)}
           aria-describedby={errors.username ? `${usernameId}-error` : undefined}
@@ -69,7 +105,7 @@ export default function LoginForm() {
             autoComplete="current-password"
             placeholder="Enter your password"
             {...register('password')}
-           
+
             required
             aria-invalid={Boolean(errors.password)}
             aria-describedby={errors.password ? `${passwordId}-error` : undefined}
@@ -120,22 +156,27 @@ export default function LoginForm() {
       <p id={helpId} hidden={!showHelp} className="rounded-xl border border-[#dce6f3] bg-[#f4f7fb] p-3 text-xs leading-relaxed text-[#55708e]">
         Contact your account administrator for help resetting your password.
       </p>
-
+      {errors.root?.serverError && (
+        <p role="alert" className="text-sm text-red-600">
+          {errors.root.serverError.message}
+        </p>
+      )}
       <button
         type="submit"
+        disabled={isSubmitting}
         className="group flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#234b76] px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_18px_-6px_rgba(35,75,118,0.45)] transition hover:-translate-y-0.5 hover:bg-[#1b3d63] hover:shadow-[0_12px_22px_-6px_rgba(35,75,118,0.4)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#234b76] active:translate-y-0 motion-reduce:transform-none"
       >
-        Sign in
+        {isSubmitting ? 'Signing in...' : 'Sign in'}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none" aria-hidden="true">
           <path d="M5 12h14m-5-5 5 5-5 5" />
         </svg>
       </button>
 
-      {showPreviewNotice && (
+      {/* {showPreviewNotice && (
         <p role="status" className="rounded-xl border border-[#dce6f3] bg-[#edf4ff] p-3 text-center text-xs leading-relaxed text-[#355f8c]">
           This is a preview. Sign-in is not enabled yet.
         </p>
-      )}
+      )} */}
     </form>
   )
 }
