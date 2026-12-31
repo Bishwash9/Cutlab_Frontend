@@ -60,3 +60,8 @@ body {
     animation: none;
   }
 }
+
+/* Prevent page scrolling while the mobile navigation drawer is open. */
+body:has(.admin-sidebar-dialog[open]) {
+  overflow: hidden;
+}

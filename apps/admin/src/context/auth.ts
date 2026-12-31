@@ -18,7 +18,7 @@ interface AuthContextValue{
     setUser: (user: User | null) => void;
     isLoading: boolean;
     login: (user: User, accessToken: string) => void;
-    logout: () => void;
+    logout: () => Promise<void>;
 }
 
 export const AuthContextType = createContext<AuthContextValue | undefined>(undefined)
