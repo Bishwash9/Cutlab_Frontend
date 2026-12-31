@@ -2,7 +2,6 @@ import { useEffect, useId, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { Sidebar } from './sidebar'
 import DashboardHeader from './dashboardheader'
-import Notifications from './notifications'
 
 export function DashboardLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
@@ -59,7 +58,7 @@ export function DashboardLayout() {
           isSidebarOpen={isSidebarOpen}
           sidebarId={sidebarId}
         />
-        <Notifications />
+
         <main className="min-h-0 flex-1 overflow-auto scroll-smooth px-5 py-5 sm:px-8 sm:py-8">
           <Outlet />
         </main>

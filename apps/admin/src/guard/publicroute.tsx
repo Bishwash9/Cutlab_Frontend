@@ -1,4 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
+import { useAuth } from "../context/auth";
+
 
 
 const isTokenValid = (token: string | null): boolean => {
@@ -16,14 +18,20 @@ const isTokenValid = (token: string | null): boolean => {
 };
 
 export const PublicRoute =() => {
+    const { user, isLoading } = useAuth();
     const accessToken = localStorage.getItem('accessToken');
     const isLoggedIn = isTokenValid(accessToken);
+
+    //loading state while the user state is being restored
+    if(isLoading){
+        return <div>Loading...</div>;
+    }
     
     //if the user is logged in, redirect to the dashboard
-    if(isLoggedIn) {
+    if(isLoggedIn ) {
         return < Navigate to="/dashboard" replace />;
     }
 
     //the outlet component will render the child routes of this route if the user is not logged in
-    return <Outlet />;
+    return user && accessToken ? <Navigate to="/dashboard" replace /> : <Outlet />;
 }

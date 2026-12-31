@@ -17,7 +17,7 @@ export const AuthProvider = ({children}: {children: React.ReactNode}) => {
 
         async function restoreUser() {
             try {
-                const response = await apiClient('auth/me', {
+                const response = await apiClient('/auth/me', {
                     signal: controller.signal, // this enables fetch to know which controller is watching this req`
                 })
 
